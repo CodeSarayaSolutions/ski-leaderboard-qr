@@ -1,0 +1,31 @@
+
+/* VELO: izolovani CSS; ne mijenja postojeće elemente stranice. */
+.velo-legal{font:400 15px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif;color:#202631;max-width:940px;margin:24px auto;padding:0 14px}
+.velo-legal *{box-sizing:border-box}
+.velo-legal h2{font-size:1.25rem;line-height:1.35;margin:0 0 14px;font-weight:750}
+.velo-legal h3{font-size:1.03rem;line-height:1.45;margin:24px 0 10px;font-weight:750}
+.velo-legal .velo-legal-intro{font-size:14px;color:#505763;margin:0 0 14px}
+.velo-legal-nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.velo-legal-nav a{display:inline-flex;text-decoration:none;color:#12365b;border:1px solid #c9d3df;border-radius:6px;padding:7px 10px;background:#fff;font-size:13px;font-weight:650;outline-offset:3px}
+.velo-legal-nav a:hover,.velo-legal-nav a:focus{background:#eef3f8}
+.velo-legal-panel{border:1px solid #d6dde6;border-radius:8px;background:#fff;margin:10px 0;overflow:hidden}
+.velo-legal-panel summary{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;list-style:none;padding:15px 16px;background:#f5f7fa;color:#202631;font-weight:700}
+.velo-legal-panel summary::-webkit-details-marker{display:none}
+.velo-legal-panel summary::before{content:"+";display:inline-flex;align-items:center;justify-content:center;font-size:21px;flex:0 0 18px;color:#344155}
+.velo-legal-panel[open] summary::before{content:"−"}
+.velo-legal-expand{font-weight:450;font-size:12px;color:#566576;text-align:right}
+.velo-legal-content{padding:17px 19px 22px;max-height:65vh;overflow:auto;overscroll-behavior:contain}
+.velo-legal-content p{margin:0 0 12px;overflow-wrap:anywhere}
+.velo-legal-content p.velo-doc-item{position:relative;padding-left:20px}
+.velo-legal-content p.velo-doc-item::before{content:"•";position:absolute;left:4px;top:0;color:#6a7582}
+.velo-legal-content .velo-doc-red{color:#ae1f32;font-weight:650;text-decoration:underline;text-decoration-style:dotted}
+.velo-legal-content h2{margin:12px 0 14px}
+@media(max-width:600px){.velo-legal{font-size:14px}.velo-legal-content{padding:12px 14px;max-height:68vh}.velo-legal-panel summary{padding:12px}.velo-legal-expand{display:none}}
+
+.velo-legal{max-width:none;padding:0}
+.velo-legal-panel .velo-legal-content{background:#fff;color:#202631}
+.velo-consent{border:1px solid #536d7a;border-radius:8px;padding:12px;margin:16px 0;min-width:0}
+.velo-consent label{display:flex;align-items:flex-start;gap:10px;margin:12px 0;cursor:pointer}
+.velo-consent input[type=checkbox]{width:18px;height:18px;flex:0 0 18px;margin:3px 0 0;accent-color:#5ec7f5}
+.velo-consent a{color:#5ec7f5;text-decoration:underline}
+.velo-draft{padding:10px;border:1px solid #ffc0ad;border-radius:8px;color:#ffc0ad}

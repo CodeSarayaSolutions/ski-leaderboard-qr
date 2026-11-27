@@ -59,3 +59,13 @@ The web UI uses no logos, sponsor names, branded images or game footage. Backgro
 ## Disposable SQL verification
 
 `npm test` also runs `test/migration.test.mjs` against fresh in-memory PGlite PostgreSQL instances, not an endpoint. Tests exercise fresh and legacy-seeded installation, harmless reruns, legacy row/default/policy/ACL preservation, inherited legacy-reader contact isolation, read-only preview, exactly one linked submission, duplicate first-write, incompatible schema rollback, opt-in reset, preservation of signed and other-schema rows, and refusal of unsafe dependencies. The local Docker engine was unavailable; PGlite is real PostgreSQL compiled to WASM with one exclusive connection. Multi-session advisory-lock contention and the intended hosting roles/TLS still need operator acceptance testing. No live database was contacted. [PGlite documentation](https://pglite.dev/docs/).
+
+## Competition documents and acknowledgments
+
+The three Bosnian documents are versioned snapshots of the supplied HTML fragments. They replace the earlier short legal copy and are available together on the QR form. In the custom server's loopback-only local mode, unapproved documents can be inspected but the form cannot save results. Use synthetic receipts and a disposable database when exercising the submit path.
+
+Migration 003 adds private confirmation evidence to new signed claims only. It neither deletes scores nor adds consent to old runs. Apply it only after 001 and 002, on a database you are authorized to migrate; reload PostgREST's schema cache after applying it. Do not rerun migration 002 on top of 003 (002 deliberately rejects unexpected RPCs). On fresh databases the order remains 001 → 002 → 003. New claims and their confirmation evidence are one transaction; public entries do not contain the evidence or contact data.
+
+Once the exact text, confirmation wording and versions are approved: update the three documents and wording in the two checkouts identically, resolve links/dates and other legal issues, obtain the bundle digest with `node --input-type=module -e "import {bundle} from './lib/legal.mjs'; console.log(bundle)"`, then set LEGAL_APPROVED_BUNDLE and LEGAL_APPROVED_EVENT server-side to that exact digest and event. The public site uses the matching digest at build time. Changing any document or confirmation wording invalidates approval automatically. Do not use the current draft hash to activate production. Do not reuse test values for deployment.
+
+No birth date, marketing, profiling, or retention job is introduced by the draft integration. The exact age check, deletion process, public leaderboard fields, and official rules still require decisions before launch.

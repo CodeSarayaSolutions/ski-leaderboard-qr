@@ -1,7 +1,10 @@
-'use client';
-import {useEffect,useRef,useState} from 'react';
-export default function Scan(){const receipt=useRef('');const started=useRef(false);const [state,setState]=useState('loading');const [run,setRun]=useState(null);const [error,setError]=useState('');
- async function call(action,body){const r=await fetch('/api/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store'});const d=await r.json();if(!r.ok)throw new Error(d.error||'Please try again');return d;}
- useEffect(()=>{if(started.current)return;started.current=true;receipt.current=window.__slalomReceipt||'';delete window.__slalomReceipt;if(!receipt.current){setError('Scan the result QR again to open this form.');setState('error');return;}call('preview',{receipt:receipt.current}).then(r=>{setRun(r);setState(r.saved?'saved':'ready');}).catch(e=>{setError(e.message);setState('error');});},[]);
- async function save(e){e.preventDefault();const f=new FormData(e.currentTarget);setError('');setState('sending');try{await call('submit',{receipt:receipt.current,email:f.get('email'),phone:f.get('phone')});setState('saved');}catch(e){setError(e.message);setState('ready');}}
- return <><h1>Claim your finish</h1>{state==='loading'&&<p role="status">Checking your signed result…</p>}{run&&<section className="result"><label>Name<input readOnly value={run.name}/></label><label>Time (seconds)<input readOnly value={run.time}/></label></section>}{state==='saved'?<section role="status"><h2>Result recorded</h2><p>Your result is recorded. If you win the prize, event staff will use this email and phone to contact you. Repeated submissions do not change it.</p><p className="legal"><a href="/privacy">Obavještenje o privatnosti</a><a href="/terms">Uslovi događaja</a></p></section>:run&&<form onSubmit={save}><p>Your email and phone are used only to contact you if you win the prize. They are not used for marketing. Only authorized event staff can see them. Scanning alone does not submit the result.</p><label>Email<input name="email" type="email" autoComplete="email" required maxLength={254}/></label><label>Phone<input name="phone" type="tel" autoComplete="tel" placeholder="International number with +country code" required maxLength={30}/></label><p className="legal"><a href="/privacy">Obavještenje o privatnosti</a><a href="/terms">Uslovi događaja</a></p><button disabled={state==='sending'}>{state==='sending'?'Submitting…':'Submit result'}</button></form>}{error&&<p role="alert">{error}</p>}{state!=='loading'&&!run&&<p className="legal"><a href="/privacy">Obavještenje o privatnosti</a><a href="/terms">Uslovi događaja</a></p>}</>;}
+import {bundle,confirmations,legalDocs} from '../../lib/legal.mjs';
+import {legalVisibility} from '../../lib/legal-visibility';
+import ScanForm from './scan-form';
+import './legal.css';
+export const dynamic='force-dynamic';
+export default async function ScanPage(){
+ const {approved,visible}=await legalVisibility();
+ if(!visible)return <div lang="bs"><h1>Prijava rezultata</h1><p>Slanje rezultata trenutno nije omogućeno.</p></div>;
+ return <ScanForm docs={legalDocs} wording={confirmations} version={bundle} approved={approved}/>;
+}

@@ -7,7 +7,7 @@
     "dev": "node server.mjs --dev",
     "build": "next build",
     "start": "node server.mjs",
-    "test": "node --test test/receipt.test.mjs test/migration.test.mjs test/postgrest.test.mjs"
+    "test": "node --test test/receipt.test.mjs test/migration.test.mjs test/postgrest.test.mjs test/legal.test.mjs"
   },
   "dependencies": {
     "next": "^16.4.6",
