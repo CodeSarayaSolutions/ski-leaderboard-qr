@@ -1,1 +1,1 @@
-export default function Home(){return <><h1>Your finish. Your time.</h1><p>Scan the QR shown after your race to submit your result.</p><a href="/admin">Staff sign-in</a></>;}
+export default function Home(){return <div lang="bs"><h1>Vaš cilj. Vaše vrijeme.</h1><p>Skenirajte QR kod nakon trke da pošaljete rezultat.</p><p className="legal"><a href="/privacy">Obavještenje o privatnosti</a><a href="/terms">Uslovi događaja</a></p></div>;}
