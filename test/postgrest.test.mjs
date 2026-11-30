@@ -7,9 +7,10 @@ import {createRepository,API_SCHEMA} from '../lib/postgrest-repository.mjs';
 import {publicKey,scope,preview,submit} from '../lib/receipt.mjs';
 const first=readFileSync(new URL('../migrations/001_official_qr.sql',import.meta.url),'utf8');
 const second=readFileSync(new URL('../migrations/002_server_rpc.sql',import.meta.url),'utf8');
+const newer=['003_legal_confirmations','004_date_of_birth'].map(f=>readFileSync(new URL('../migrations/'+f+'.sql',import.meta.url),'utf8'));
 const token=role=>[Buffer.from('{"alg":"HS256"}').toString('base64url'),Buffer.from(JSON.stringify({role})).toString('base64url'),Buffer.alloc(32).toString('base64url')].join('.');
 const env={NEXT_PUBLIC_SUPABASE_URL:'https://test.example.org',NEXT_PUBLIC_SUPABASE_DB_SCHEMA:'velo-leaderboard',SUPABASE_SERVICE_ROLE_KEY:token('service_role')};
-const args={lookup_key:['k'],receipt_status:['r','h'],submit:['r','k','d','e','n','t','a','s','h','em','ph'],list_scores:['skip','take'],list_keys:[],register_key:['k','p','d','e'],revoke_key:['k']};
+const args={lookup_key:['k'],receipt_status:['r','h'],submit:['r','k','d','e','n','t','a','s','h','em','ph'],list_scores_with_dob:['skip','take'],list_keys:[],register_key:['k','p','d','e'],revoke_key:['k']};
 async function database(){const db=new PGlite();await db.exec('CREATE ROLE service_role NOLOGIN BYPASSRLS;CREATE ROLE anon NOLOGIN;CREATE ROLE authenticated NOLOGIN;');await db.exec(first);await db.exec(second);return db;}
 test('configuration fails closed before HTTP; no anon fallback; only HTTPS clean origin and exact data schema',async()=>{
  for(const e of [{},{...env,SUPABASE_SERVICE_ROLE_KEY:''},{...env,SUPABASE_SERVICE_ROLE_KEY:token('anon')},{...env,SUPABASE_SERVICE_ROLE_KEY:'',NEXT_PUBLIC_SUPABASE_ANON_KEY:token('anon')},{...env,NEXT_PUBLIC_SUPABASE_DB_SCHEMA:'public'},...['http://test.example.org','https://test.example.org/rest/v1','https://user:pass@test.example.org','https://test.example.org?x=1','https://test.example.org#x'].map(u=>({...env,NEXT_PUBLIC_SUPABASE_URL:u}))]){
@@ -37,6 +38,7 @@ test('additive wrappers rerun; no anon/authenticated/ordinary RPC or private tab
 });
 test('real SQL wrappers behind mocked HTTP preserve signature-before-write, first write, read-only scan, contacts, revocation',async()=>{
  const db=await database();const calls=[];try{
+  for(const sql of newer)await db.exec(sql);
   const repo=createRepository({env,fetchImpl:async(url,o)=>{const name=new URL(url).pathname.split('/').at(-1);assert.ok(Object.hasOwn(args,name));assert.equal(o.headers['Content-Profile'],API_SCHEMA);const body=JSON.parse(o.body);assert.deepEqual(Object.keys(body),args[name]);calls.push(name);await db.exec('SET ROLE service_role');try{const a=args[name],q=await db.query(`SELECT * FROM alpine_qr_api.${name}(${a.map((_,i)=>'$'+(i+1)).join(',')})`,a.map(k=>body[k]));const value=['receipt_status','submit'].includes(name)?q.rows[0][name]:['register_key','revoke_key'].includes(name)?null:q.rows;return Response.json(value);}finally{await db.exec('RESET ROLE');}}});
   const {publicKey:pub,privateKey}=generateKeyPairSync('ec',{namedCurve:'prime256v1'}),key=publicKey(pub.export({type:'spki',format:'pem'})),device=randomUUID().replaceAll('-','');await repo.register(key,device,'test-event');const p={v:1,kid:key.kid,device,event:'test-event',run:randomUUID().replaceAll('-',''),name:'Test Racer',ms:12345,at:Date.now()+100,scope};const raw=Buffer.from(JSON.stringify(p)),receipt=raw.toString('base64url')+'.'+sign('sha256',raw,privateKey).toString('base64url'),options={event:'test-event',now:p.at+1000};
   calls.length=0;await preview({receipt},repo,options);assert.deepEqual(calls,['lookup_key','receipt_status']);assert.equal((await db.query('SELECT count(*)::int n FROM "velo-leaderboard".entries')).rows[0].n,0);
@@ -44,7 +46,7 @@ test('real SQL wrappers behind mocked HTTP preserve signature-before-write, firs
   calls.length=0;await submit({receipt,email:'sample@example.org',phone:'+12025550101'},repo,options);assert.equal(calls.filter(x=>x==='submit').length,1);await submit({receipt,email:'changed@example.org',phone:'+12025550102'},repo,options);assert.equal(calls.filter(x=>x==='submit').length,1);
   // Lost-response retry reaches the same atomic SQL function and keeps the first contact data.
   const {createHash}=await import('node:crypto');await repo.insert(p,createHash('sha256').update(raw).digest('hex'),{email:'changed@example.org',phone:'+12025550102'});
-  const rows=await repo.scores(0);assert.equal(rows.length,1);assert.equal(rows[0].email,'sample@example.org');assert.equal((await db.query('SELECT phone_number FROM "velo-leaderboard".entries')).rows[0].phone_number,null);const view=await preview({receipt},repo,options);assert.deepEqual(Object.keys(view),['name','time','saved']);await repo.revoke(key.kid);await assert.rejects(preview({receipt},repo,options));
+  const rows=await repo.scores(0);assert.equal(rows.length,1);assert.equal(rows[0].email,'sample@example.org');assert.equal(rows[0].date_of_birth,null);assert.equal((await db.query('SELECT phone_number FROM "velo-leaderboard".entries')).rows[0].phone_number,null);const view=await preview({receipt},repo,options);assert.deepEqual(Object.keys(view),['name','time','saved']);await repo.revoke(key.kid);await assert.rejects(preview({receipt},repo,options));
  }finally{await db.close();}
 });
 test('follow-up refuses missing prerequisite and colliding schema, no data deletion or legacy exposure grants',async()=>{

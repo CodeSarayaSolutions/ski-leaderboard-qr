@@ -25,13 +25,12 @@ export default function ScanForm({docs,wording,version,approved}){
   const form=new FormData(e.currentTarget);
   setError('');setState('sending');
   try{
-   await call('submit',{receipt:receipt.current,email:form.get('email'),phone:form.get('phone'),legal:{rules:form.get('velo_rules_accept')==='yes',data:form.get('velo_personal_data_consent')==='yes',version}});
+   await call('submit',{receipt:receipt.current,email:form.get('email'),phone:form.get('phone'),dateOfBirth:form.get('dateOfBirth'),legal:{rules:form.get('velo_rules_accept')==='yes',data:form.get('velo_personal_data_consent')==='yes',version}});
    setState('saved');
   }catch(e){setError(e.message);setState('ready');}
  }
  return <div lang="bs">
   <h1>Prijava rezultata</h1>
-  {!approved&&<p className="velo-draft" role="status">Interna skica. Dokumenti nisu odobreni za objavu i slanje rezultata nije omogućeno.</p>}
   {state==='loading'&&<p role="status">Provjeravamo potpisani rezultat.</p>}
   {run&&<section className="result"><label>Ime<input readOnly value={run.name}/></label><label>Vrijeme (sekunde)<input readOnly value={run.time}/></label></section>}
   {state==='saved'&&<section role="status"><h2>Rezultat je zabilježen</h2><p>Ponovna prijava ne mijenja zabilježeni rezultat.</p></section>}
@@ -39,6 +38,7 @@ export default function ScanForm({docs,wording,version,approved}){
   {state!=='saved'&&(run||!approved)&&<form onSubmit={save}>
    <label>E-mail<input name="email" type="email" autoComplete="email" required maxLength={254} disabled={!approved}/></label>
    <label>Telefon<input name="phone" type="tel" autoComplete="tel" placeholder="+387…" required maxLength={30} disabled={!approved}/></label>
+   <label>Datum rođenja<input name="dateOfBirth" type="date" autoComplete="bday" required disabled={!approved}/></label>
    <fieldset className="velo-consent"><legend>Potvrde prije slanja rezultata</legend>
     <label><input type="checkbox" name="velo_rules_accept" value="yes" required/><span>{wording.rules.before}<DocLink id="velo-pravila">{wording.rules.link}</DocLink>{wording.rules.after}</span></label>
     <label><input type="checkbox" name="velo_personal_data_consent" value="yes" required/><span>{wording.data.before}<DocLink id="velo-privatnost">{wording.data.privacy}</DocLink>{wording.data.between}<DocLink id="velo-zastita">{wording.data.protection}</DocLink>{wording.data.after}</span></label>

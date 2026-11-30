@@ -47,3 +47,9 @@ Docker's local engine was unavailable and native PostgREST/PostgreSQL executable
 Reference contracts: [PostgREST schema profiles](https://docs.postgrest.org/en/v14/references/api/schemas.html), [PostgREST function privileges](https://docs.postgrest.org/en/v12/explanations/db_authz.html), [Supabase service-role RLS behavior](https://supabase.com/kb/troubleshooting/why-is-my-service-role-key-client-getting-rls-errors-or-not-returning-data-7_1K9z).
 
 Completed local checks: 22 tests passed; production Next.js build passed. Generated client JavaScript contains no server credential variable name, RPC profile, repository module, or former direct-DB variable names. Migration 001 and manual-reset SQL remain byte-identical to the baseline. B18 APK SHA-256 remains 5D50D4DAA3815B6E470EB7501921B3CFD0B440F85204F3368E6B62CA81B77A35. No Unity process was started.
+
+### Date of birth for new QR claims
+
+Apply `migrations/004_date_of_birth.sql` after 003 and **before** deploying this app version. Do not reapply 001 or 002 as part of this rollout. The new app uses the new service-only submit and scores RPCs. The SQL requests a PostgREST schema cache reload on commit. Existing claims are unchanged and their birth date stays blank. The public leaderboard and QR payload do not include birth dates. The previous RPCs stay available for app rollback; no data is deleted.
+
+The form requires a calendar date. The current implementation checks 18+ as of the signed finish date in Europe/Sarajevo (February 29 anniversaries use February 28 in a non-leap year). Confirm that reference and boundary with the organizer before going live; the supplied rules state the age requirement without explicitly defining those cases. Dates entered by contestants are self-reported and shown in PIN-protected admin for staff verification, not proof of identity. Set access and retention under the approved event policy before launch; this migration does not implement automated retention.
